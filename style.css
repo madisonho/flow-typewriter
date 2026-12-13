@@ -1,0 +1,417 @@
+:root {
+  --desk: #2b2420;
+  --desk-2: #1c1714;
+  --ink: #241f1c;
+  --bar-bg: rgba(20, 14, 10, 0.82);
+  --bar-fg: #e9dfc9;
+  --accent: #b5452f;
+  --line-h: 1.7em;
+  --type-line: 66vh;      /* where the line you're typing sits on screen */
+  --footer-h: 52px;       /* band kept clear at the bottom for the footer */
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  /* a dark, worn plank desk under a pool of warm lamplight */
+  background-color: var(--desk-2);
+  background-image:
+    radial-gradient(ellipse 85% 75% at 50% 62%, transparent 30%, rgba(8, 5, 3, 0.55) 78%, rgba(5, 3, 2, 0.86) 100%),
+    radial-gradient(ellipse 55% 50% at 50% 58%, rgba(255, 196, 120, 0.13), transparent 70%),
+    url("wood-tile.jpg");
+  background-size: 100% 100%, 100% 100%, 1050px 720px;
+  background-position: center, center, center top;
+  color: var(--ink);
+  font-family: "Courier Prime", "Courier New", monospace;
+}
+
+/* ---------- top bar ---------- */
+.bar {
+  position: fixed; inset: 0 0 auto 0; z-index: 20;
+  /* left buttons | title | right buttons: equal side columns keep the title dead centre */
+  display: grid; grid-template-columns: 1fr minmax(0, auto) 1fr;
+  align-items: center; gap: 12px;
+  padding: 10px 16px;
+  background: var(--bar-bg);
+  color: var(--bar-fg);
+  backdrop-filter: blur(6px);
+  border-bottom: 1px solid rgba(0, 0, 0, 0.6);
+  box-shadow: 0 1px 0 rgba(214, 170, 110, 0.07), 0 6px 18px rgba(0, 0, 0, 0.45);
+  font-size: 14px;
+}
+.title-wrap {
+  min-width: 0;
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  padding-left: 34px;      /* balances the pencil so the title text itself is centred */
+}
+.bar .title, .title-input {
+  min-width: 0;
+  font-family: "Special Elite", monospace;
+  font-size: 16px; letter-spacing: 0.04em;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.title-input {
+  width: min(360px, 100%);
+  color: inherit; background: rgba(233, 223, 201, 0.08);
+  border: 0; border-bottom: 1px solid rgba(233, 223, 201, 0.6);
+  padding: 2px 4px; outline: none; text-align: center;
+}
+.pencil {
+  flex: none;
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 28px; height: 28px; padding: 0;
+  color: inherit; background: transparent; border: 0; border-radius: 4px;
+  opacity: 0.6; cursor: pointer;
+}
+.pencil:hover, .pencil:focus-visible { opacity: 1; background: rgba(233, 223, 201, 0.1); }
+.bar-left, .bar-right { display: flex; gap: 8px; min-width: 0; }
+.bar-right { justify-content: flex-end; }
+.btn {
+  font: inherit; color: inherit;
+  background: transparent;
+  border: 1px solid rgba(233, 223, 201, 0.3);
+  border-radius: 4px;
+  padding: 6px 10px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.btn:hover { background: rgba(233, 223, 201, 0.1); }
+.btn[aria-pressed="false"] { opacity: 0.5; text-decoration: line-through; }
+.btn.muted { opacity: 0.5; text-decoration: line-through; }
+.btn .caret { font-size: 0.75em; opacity: 0.7; margin-left: 2px; }
+
+/* ---------- sound menu: a small paper slip under the Sound button ---------- */
+.sound-wrap { position: relative; }
+.sound-menu {
+  position: absolute; top: calc(100% + 8px); right: 0; z-index: 30;
+  display: flex; flex-direction: column; gap: 2px;
+  padding: 8px 10px;
+  background: #eadfc4 url("paper-tile.jpg") center top / 300px auto;
+  color: var(--ink);
+  border: 1px solid rgba(0, 0, 0, 0.35);
+  border-radius: 3px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+  font-family: "Special Elite", monospace;
+  font-size: 14px;
+  white-space: nowrap;
+}
+.sound-menu[hidden] { display: none; }
+.sound-menu label {
+  display: flex; align-items: center; gap: 8px;
+  padding: 5px 4px; border-radius: 2px; cursor: pointer;
+}
+.sound-menu label:hover { background: rgba(255, 255, 255, 0.45); }
+.sound-menu input {
+  appearance: none; -webkit-appearance: none; margin: 0; flex: none;
+  width: 15px; height: 15px;
+  border: 1.5px solid var(--ink); border-radius: 2px;
+  background: transparent; cursor: pointer;
+  display: grid; place-content: center;
+}
+.sound-menu input::after { /* a green check, drawn as a short and a long stroke */
+  content: ""; width: 4px; height: 8px;
+  border: solid #3f7d3a; border-width: 0 2.5px 2.5px 0;
+  transform: translateY(-1px) rotate(45deg) scale(0); transition: transform 80ms ease;
+}
+.sound-menu input:checked::after { transform: translateY(-1px) rotate(45deg) scale(1); }
+.sound-menu input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* ---------- the desk + paper ---------- */
+.desk {
+  position: fixed; inset: 0;
+  overflow: hidden;
+  cursor: text;
+}
+
+.platen {
+  position: absolute; left: 50%; top: 0;
+  /* font size scales so a full 60-column line always fits */
+  font-size: min(18px, calc((100vw - 32px) / 40));
+  width: 40em;
+  transform: translateX(-50%);
+  /* the carriage glides one space per keystroke */
+  transition: transform 70ms ease-out;
+}
+.platen.returning, .roller.returning { transition: transform 420ms cubic-bezier(.5,0,.2,1); }
+/* new sheet: the carriage is pushed all the way right by hand */
+.platen.pushing, .roller.pushing { transition: transform 560ms cubic-bezier(.45,0,.7,1); }
+.loading .cursor { visibility: hidden; }
+
+/* The platen roller rides with the carriage. Same box as .platen so it moves in step. */
+.roller {
+  position: absolute; left: 50%;
+  top: calc(var(--type-line) + 10px);
+  font-size: min(18px, calc((100vw - 32px) / 40));
+  width: 40em;
+  transform: translateX(-50%);
+  transition: transform 70ms ease-out;
+  pointer-events: none;
+}
+.drum {
+  position: absolute; left: -1.2em; right: -1.2em; top: 0;
+  height: 2.4em;
+  border-radius: 0.5em;
+  /* old rubber: matte, greyed with dust, no shine */
+  background:
+    linear-gradient(180deg, rgba(0,0,0,0.25) 0%, rgba(0,0,0,0) 22%, rgba(0,0,0,0) 55%, rgba(0,0,0,0.6) 100%),
+    url("enamel-tile.jpg") 0 0 / 520px 280px,
+    #2a2623;
+  background-blend-mode: normal, soft-light, normal;
+  box-shadow: 0 0.4em 1em rgba(0,0,0,0.7), inset 0 1px 0 rgba(214,196,160,0.10), inset 0 -1px 0 rgba(0,0,0,0.6);
+}
+/* knurled knobs at each end; the ridges scroll while the sheet is wound in */
+.knob {
+  position: absolute; top: -0.4em;
+  width: 1.6em; height: 3.2em;
+  border-radius: 0.45em;
+  /* worn bakelite: the ridges are rubbed brown where fingers turned them */
+  background:
+    linear-gradient(90deg, rgba(0,0,0,0.6), rgba(196,160,110,0.16) 45%, rgba(0,0,0,0.65)),
+    repeating-linear-gradient(180deg, #0d0b0a 0 3px, #3a322a 3px 5px);
+  box-shadow: 0 0.3em 0.6em rgba(0,0,0,0.65), inset 0 0 0 1px rgba(0,0,0,0.5);
+}
+.knob.left  { left: -1.5em; }
+.knob.right { right: -1.5em; }
+.winding .knob { animation: wind 160ms linear infinite; }
+@keyframes wind { to { background-position: 0 0, 0 -10px; } }
+.winding .knob.right { box-shadow: 0 0.3em 0.6em rgba(0,0,0,0.6), 0 0 0 2px rgba(233,223,201,0.25); }
+/* carriage-return lever on the left: nickel plating gone dull and brown */
+.lever {
+  position: absolute; left: -4.4em; top: -1.3em;
+  width: 3.2em; height: 0.55em;
+  border-radius: 0.3em;
+  transform: rotate(-28deg);
+  background:
+    radial-gradient(ellipse 14% 60% at 24% 70%, rgba(88,48,22,0.55), transparent),
+    radial-gradient(ellipse 10% 50% at 72% 30%, rgba(60,36,18,0.5), transparent),
+    linear-gradient(180deg, #a89f8c, #5f574b 45%, #8d8473 62%, #3b352d);
+  box-shadow: 0 0.2em 0.4em rgba(0,0,0,0.6), inset 0 0 0 1px rgba(30,22,14,0.5);
+}
+/* paper bail clips, tarnished to match */
+.bail {
+  position: absolute; top: -0.2em;
+  width: 1em; height: 1.3em;
+  border-radius: 0.2em;
+  background:
+    radial-gradient(ellipse 60% 30% at 45% 82%, rgba(88,48,22,0.55), transparent),
+    linear-gradient(90deg, #4a443a, #a29884 50%, #453f36);
+  box-shadow: 0 0.15em 0.3em rgba(0,0,0,0.6), inset 0 0 0 1px rgba(30,22,14,0.5);
+}
+.bail.l { left: 5em; }
+.bail.r { right: 5em; }
+
+@media (prefers-reduced-motion: reduce) {
+  .platen, .roller, .platen.returning, .roller.returning, .platen.pushing, .roller.pushing { transition: none; }
+  .winding .knob { animation: none; }
+}
+
+.paper {
+  position: absolute; left: 0; right: 0;
+  /* top margin: how much blank sheet shows above the typing line */
+  padding: max(2em, 10vh) 2em 60vh 2em;
+  min-height: 140vh;
+  background-color: #efe4c8;
+  background-image:
+    linear-gradient(90deg, rgba(120, 85, 40, 0.18), transparent 6%, transparent 94%, rgba(120, 85, 40, 0.18)),
+    url("paper-tile.jpg");
+  background-size: 100% 100%, 100% auto;
+  background-position: 0 0, center top;
+  background-repeat: no-repeat, repeat-y;
+  box-shadow: 0 0 0 1px rgba(0,0,0,0.3), 0 2px 6px rgba(0,0,0,0.5), 0 20px 60px rgba(0,0,0,0.6);
+  transition: transform 140ms cubic-bezier(.3,.7,.4,1);
+  will-change: transform;
+}
+
+/* reading back: the sheet scrolls up at full size; the carriage stays exactly where it was */
+.desk.zooming .paper { transition: transform 420ms cubic-bezier(.3,.7,.3,1); }
+.reviewing { cursor: ns-resize; }
+.review-tag {
+  position: fixed; left: 50%; bottom: calc(var(--footer-h) + 6px); z-index: 10;
+  transform: translate(-50%, 8px);
+  pointer-events: none;
+  font-family: "Special Elite", monospace; font-size: 14px;
+  color: #e9dfc9; text-shadow: 0 1px 3px #000;
+  background: rgba(28,23,20,0.75); padding: 6px 12px; border-radius: 4px;
+  opacity: 0; transition: opacity 250ms, transform 250ms;
+  max-width: calc(100vw - 32px); text-align: center;
+}
+.reviewing ~ .review-tag { opacity: 1; transform: translate(-50%, 0); }
+@media (prefers-reduced-motion: reduce) { .desk.zooming .paper { transition: none; } }
+
+.lines {
+  font-size: 1em;
+  line-height: var(--line-h);
+  white-space: pre;
+  font-family: "Special Elite", "Courier Prime", "Courier New", monospace;
+}
+.line { height: var(--line-h); position: relative; }
+
+/* each struck character gets slightly uneven ink */
+.ch {
+  display: inline-block;
+  width: 0.6em;            /* fixed pitch, like a real typewriter */
+  text-align: center;
+  white-space: pre;
+}
+.ch.fresh { animation: strike 120ms ease-out; }
+@keyframes strike {
+  from { transform: translateY(-2px) scale(1.15); opacity: 0.2; }
+  to   { }
+}
+
+/* blinking carriage position marker */
+.cursor {
+  display: inline-block;
+  width: 0.6em; height: 1.15em;
+  vertical-align: -0.2em;
+  border-bottom: 2px solid var(--accent);
+  animation: blink 1s steps(1) infinite;
+}
+@keyframes blink { 50% { opacity: 0; } }
+
+/* the metal guide bar the typing line sits on */
+.guide {
+  position: absolute; left: 0; right: 0;
+  top: calc(var(--type-line) + 0.5em);
+  height: 10px;
+  /* a steel rail, scuffed and browned with age */
+  background:
+    linear-gradient(180deg, rgba(190,170,134,0.38), rgba(60,46,32,0.25) 40%, rgba(0,0,0,0.6)),
+    url("enamel-tile.jpg") 0 -60px / 640px 340px,
+    #4a4036;
+  background-blend-mode: normal, hard-light, normal;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.6), inset 0 1px 0 rgba(226,204,160,0.2), inset 0 -1px 0 rgba(0,0,0,0.6);
+  opacity: 0.95;
+  pointer-events: none;
+}
+
+/* the body of the machine: hides the paper below the platen */
+.machine {
+  position: absolute; left: 0; right: 0; bottom: 0;
+  top: calc(var(--type-line) + 0.5em + 4px);
+  /* black enamel gone dull: mottled, scratched, chipped to bare metal, with a little rust */
+  background:
+    linear-gradient(180deg, rgba(0,0,0,0.5) 0, rgba(0,0,0,0) 26px, rgba(0,0,0,0) 45%, rgba(0,0,0,0.6) 100%),
+    radial-gradient(ellipse 60% 90% at 50% 0%, rgba(255,214,150,0.12), transparent 70%),
+    radial-gradient(ellipse 50% 120% at 50% 110%, rgba(0,0,0,0.55), transparent 70%),
+    url("enamel-tile.jpg") center top / 760px 405px,
+    #171412;
+  box-shadow: inset 0 1px 0 rgba(200,176,134,0.22), inset 0 -30px 40px rgba(0,0,0,0.5);
+  pointer-events: none;
+}
+/* what is left of the gold pinstripe along the top of the body */
+.machine::after {
+  content: ""; position: absolute; left: 0; right: 0; top: 15px; height: 2px;
+  background:
+    linear-gradient(90deg,
+      rgba(186,146,72,0.5), rgba(186,146,72,0.3) 9%, rgba(186,146,72,0.52) 17%, rgba(186,146,72,0.14) 24%,
+      rgba(186,146,72,0.46) 31%, rgba(186,146,72,0.5) 58%, rgba(186,146,72,0.2) 66%, rgba(186,146,72,0.5) 74%,
+      rgba(186,146,72,0.34) 90%, rgba(186,146,72,0.5));
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+          mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+}
+
+/* type guide + ribbon + typebars */
+.mech {
+  position: absolute; left: 50%;
+  /* as big as fits in the space under the paper */
+  width: min(640px, 88vw, calc((100vh - var(--type-line) - var(--footer-h)) * 1.6));
+  transform: translateX(-50%);
+  overflow: visible;
+  pointer-events: none;
+}
+.mech .tguide { transition: transform 60ms ease-out; }
+.mech.hit .tguide { transform: translateY(-3px); }
+.mech .ribbon { transition: transform 60ms ease-out; }
+.mech.hit .ribbon { transform: translateY(-5px); }
+
+/* ---------- side drawer ---------- */
+.drawer {
+  position: fixed; top: 52px; left: 0; bottom: 0; z-index: 15;
+  width: min(300px, 85vw);
+  background: #eadfc4 url("paper-tile.jpg") center top / 100% auto;
+  border-right: 1px solid rgba(0,0,0,0.35);
+  box-shadow: 4px 0 20px rgba(0,0,0,0.4);
+  padding: 16px;
+  transform: translateX(-105%);
+  transition: transform 200ms ease;
+  overflow-y: auto;
+  font-family: "Special Elite", monospace;
+}
+.drawer.open { transform: none; }
+.drawer h2 { margin: 0 0 12px; font-size: 18px; font-weight: normal; }
+.drawer ul { list-style: none; margin: 0; padding: 0; }
+.drawer li {
+  padding: 10px; margin-bottom: 6px;
+  border: 1px solid rgba(0,0,0,0.15); border-radius: 3px;
+  cursor: pointer; background: rgba(255,255,255,0.35);
+}
+.drawer li:hover { background: rgba(255,255,255,0.7); }
+.drawer li.active { border-color: var(--accent); }
+.drawer li small { display: block; opacity: 0.6; margin-top: 3px; font-family: "Courier Prime", monospace; }
+.drawer li small.word-count { margin-top: 1px; }
+
+/* ---------- messages ---------- */
+.hint, .toast {
+  position: fixed; left: 50%; transform: translateX(-50%);
+  z-index: 10; pointer-events: none;
+  font-family: "Special Elite", monospace;
+  color: #e9dfc9; text-shadow: 0 1px 3px #000;
+  font-size: 14px; text-align: center;
+  max-width: calc(100vw - 32px);
+}
+.hint { bottom: calc(var(--footer-h) + 6px); opacity: 0.8; transition: opacity 600ms; }
+.hint.gone { opacity: 0; }
+.toast {
+  top: 64px;
+  background: rgba(28,23,20,0.9); padding: 8px 14px; border-radius: 4px;
+  opacity: 0; transition: opacity 200ms;
+}
+.toast.show { opacity: 1; }
+
+/* ---------- footer: one line, items separated by dots ---------- */
+.credit {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 12;
+  height: var(--footer-h); padding: 0 16px; box-sizing: border-box;
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: center;
+  column-gap: 12px; row-gap: 2px;
+  font-family: "EB Garamond", Garamond, Georgia, serif; font-style: italic; font-weight: 500;
+  font-size: 17px; color: #b4a07c; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7);
+  text-transform: lowercase; white-space: nowrap;
+  background: linear-gradient(to top, rgba(10, 8, 7, 0.85), rgba(10, 8, 7, 0.55) 60%, transparent);
+}
+.credit .local-note { color: #9c8a69; }
+.credit .sep { color: #7a6a4f; }
+.credit a {
+  color: inherit; text-decoration: underline; text-decoration-color: #8f7a4e;
+  text-decoration-thickness: 1.5px; text-underline-offset: 4px;
+}
+.credit a:hover { color: #d9c59c; }
+@media (max-width: 640px) {
+  /* on a phone the storage note gets its own line, the links sit under it */
+  .credit { font-size: 14px; column-gap: 8px; }
+  .credit .local-note { flex-basis: 100%; text-align: center; }
+  .credit .local-note + .sep { display: none; }
+}
+
+/* the hidden input catching keys */
+.keys {
+  position: fixed; left: 50%; top: var(--type-line);
+  width: 1px; height: 1px; opacity: 0;
+  border: 0; padding: 0; resize: none;
+  font-size: 16px; /* stops iOS zooming in */
+  caret-color: transparent;
+}
+
+@media (max-width: 640px) {
+  .bar { grid-template-columns: auto auto; gap: 6px; padding: 8px 10px; font-size: 12px; }
+  .title-wrap { grid-column: 1 / -1; grid-row: 1; }
+  .bar-left, .bar-right { gap: 6px; }
+  .btn { padding: 5px 7px; }
+  .drawer { top: 84px; }
+  :root { --type-line: 56vh; --footer-h: 60px; }
+  .paper { padding-top: max(2em, 8vh); }
+}

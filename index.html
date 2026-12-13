@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+  <title>Typewriter</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Courier+Prime&family=EB+Garamond:ital,wght@1,500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="bar">
+    <div class="bar-left">
+      <button class="btn" id="btn-sheets" title="Your sheets">☰ Sheets</button>
+      <button class="btn" id="btn-new" title="Feed a fresh sheet">+ New sheet</button>
+    </div>
+    <div class="title-wrap">
+      <span class="title" id="doc-title">Untitled sheet</span>
+      <input class="title-input" id="title-input" type="text" maxlength="80" aria-label="Sheet title" hidden>
+      <button class="pencil" id="btn-rename" title="Rename this sheet" aria-label="Rename this sheet">
+        <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z M13.5 6.5l4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
+    <div class="bar-right">
+      <div class="sound-wrap">
+        <button class="btn" id="btn-sound" title="Sound settings" aria-haspopup="true" aria-expanded="false" aria-controls="sound-menu">♪ Sound <span class="caret" aria-hidden="true">▾</span></button>
+        <div class="sound-menu" id="sound-menu" role="group" aria-label="Sounds" hidden>
+          <label><input type="checkbox" data-sound="clack" checked> <span>Click-clack</span></label>
+          <label><input type="checkbox" data-sound="chime" checked> <span>End-of-line chime</span></label>
+        </div>
+      </div>
+      <button class="btn" id="btn-download" title="Download as text">↓ Save .txt</button>
+    </div>
+  </header>
+
+  <aside class="drawer" id="drawer" aria-hidden="true">
+    <h2>Your sheets</h2>
+    <ul id="sheet-list"></ul>
+  </aside>
+
+  <main class="desk" id="desk">
+    <div class="platen" id="platen">
+      <div class="paper" id="paper">
+        <div class="lines" id="lines"></div>
+      </div>
+    </div>
+    <div class="machine" id="machine" aria-hidden="true"></div>
+    <div class="guide" aria-hidden="true"></div>
+    <!-- the platen roller and its knobs; it rides along with the carriage -->
+    <div class="roller" id="roller" aria-hidden="true">
+      <div class="drum">
+        <span class="lever"></span>
+        <span class="knob left"></span>
+        <span class="knob right"></span>
+        <span class="bail l"></span>
+        <span class="bail r"></span>
+      </div>
+    </div>
+    <!-- type guide, ribbon and the fan of typebars, drawn by app.js -->
+    <svg class="mech" id="mech" viewBox="0 0 800 460" aria-hidden="true"></svg>
+  </main>
+
+  <div class="review-tag" id="review-tag">Reading back. Scroll down to keep typing.</div>
+  <!-- shown only on a first visit, until the first click or key -->
+  <div class="hint gone" id="hint"></div>
+  <div class="toast" id="toast"></div>
+  <footer class="credit">
+    <span class="local-note">all your writing lives locally in your browser</span>
+    <span class="sep" aria-hidden="true">·</span>
+    <span>created by <a href="https://www.instagram.com/madsinmaking/" target="_blank" rel="noopener">@madsinmaking</a></span>
+    <span class="sep" aria-hidden="true">·</span>
+    <a href="https://buymeacoffee.com/madsinmaking" target="_blank" rel="noopener">support project</a>
+  </footer>
+
+  <!-- Hidden field that receives keystrokes (also brings up the keyboard on phones) -->
+  <textarea id="keys" class="keys" autocapitalize="sentences" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="Typewriter input"></textarea>
+
+  <script src="app.js"></script>
+</body>
+</html>

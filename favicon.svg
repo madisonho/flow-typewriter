@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="body" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3a3430"/><stop offset=".35" stop-color="#211d1a"/><stop offset="1" stop-color="#0f0d0c"/>
+    </linearGradient>
+    <linearGradient id="nickel" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#c9bfa8"/><stop offset=".5" stop-color="#8d8473"/><stop offset="1" stop-color="#4f483e"/>
+    </linearGradient>
+    <linearGradient id="platen" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#4a423a"/><stop offset=".45" stop-color="#1a1613"/><stop offset="1" stop-color="#0b0908"/>
+    </linearGradient>
+  </defs>
+  <!-- aged sheet with typed lines -->
+  <rect x="17" y="3" width="30" height="27" rx="1.5" fill="#efe4c8" stroke="#bfae88" stroke-width="1"/>
+  <g stroke="#3b332c" stroke-width="2" stroke-linecap="round" opacity=".75">
+    <path d="M22 11h18M22 17h14M22 23h16"/>
+  </g>
+  <!-- platen roller with tarnished knob ends -->
+  <rect x="9" y="24" width="46" height="9" rx="4.5" fill="url(#platen)"/>
+  <rect x="3" y="23" width="7" height="11" rx="2.5" fill="url(#nickel)" stroke="#2a241f" stroke-width=".8"/>
+  <rect x="54" y="23" width="7" height="11" rx="2.5" fill="url(#nickel)" stroke="#2a241f" stroke-width=".8"/>
+  <!-- black enamel body -->
+  <path d="M13 31h38a6 6 0 0 1 5.9 4.9l2.6 14A8 8 0 0 1 51.6 59.4H12.4A8 8 0 0 1 4.5 49.9l2.6-14A6 6 0 0 1 13 31z" fill="url(#body)" stroke="#070605" stroke-width="1"/>
+  <!-- faded gold pinstripe -->
+  <path d="M9.2 38.5h45.6" stroke="#b9924a" stroke-width="1.3" stroke-linecap="round" opacity=".8"/>
+  <!-- nickel-ringed keys and space bar -->
+  <g fill="#1a1613" stroke="url(#nickel)" stroke-width="1.8">
+    <circle cx="17" cy="45" r="3.3"/><circle cx="27" cy="45" r="3.3"/><circle cx="37" cy="45" r="3.3"/><circle cx="47" cy="45" r="3.3"/>
+  </g>
+  <rect x="18" y="51.5" width="28" height="4" rx="2" fill="url(#nickel)"/>
+</svg>
